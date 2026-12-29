@@ -1,8 +1,8 @@
 {
   "name": "discord-banner-creator",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "Turns a website address into animated, on-brand Discord banner GIFs.",
+  "description": "Designs an original animated banner GIF for any website, with a Discord profile version.",
   "type": "module",
   "license": "MIT",
   "engines": { "node": ">=20" },

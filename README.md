@@ -1,20 +1,18 @@
 # discord-banner-creator
 
-A [Claude](https://claude.com/claude-code) skill that turns a website address into animated Discord banners. It reads the site's logo, colours, font and slogan, then designs a looping GIF around them. Every site gets its own banner; there is no shared template look.
+A [Claude](https://claude.com/claude-code) skill that designs an animated GIF banner from a website address.
 
-![Demo banner for an invented olive oil brand](examples/demo/olivera-banner-3x1.gif)
-
-*Demo for an invented brand, built from [examples/demo/brand.json](examples/demo/brand.json).*
+Give it a site. Claude studies the pages, finds something that belongs only to that site, and builds an animation around it. There are no built-in backgrounds, transitions or layouts, so two sites never get the same banner in different colours. The one fixed template is a mock Discord profile card, used to check that the avatar, status bubble and buttons hide nothing important.
 
 ## What you get
 
-| Format | Ratio | Notes |
+| Format | Size | |
 |---|---|---|
-| Wide banner | 3:1 | For anywhere that takes a GIF header |
-| Discord profile banner | 300:106 | Logo and text stay clear of the avatar, status bubble and buttons |
+| Banner | 3:1 | |
+| Discord profile banner | 17:6 | Own layout, made for the profile card |
 | Discord server banner | 16:9 | On request |
 
-Each GIF is 5.6 seconds at 25 fps, loops without a jump, stays under 10 MB, and starts on a finished logo frame for places that show a still.
+All are seamless loops under 10 MB, and the first frame works as a still.
 
 ## Install
 
@@ -31,22 +29,19 @@ Then ask Claude:
 
 If you leave out the address, Claude asks for it, and for nothing else.
 
-## Use without Claude
+## How it works
 
-```bash
-node scripts/extract.mjs example.com my-brand          # logo, fonts, colours, screenshot
-# write my-brand/brand.json, see references/config.md
-node scripts/render.mjs my-brand/brand.json --preview  # key frames in seconds
-node scripts/render.mjs my-brand/brand.json            # the GIFs
-```
-
-If a site shows a "verify you are human" page, add `--window` to the first command and complete the check yourself in the window that opens.
+1. `scripts/extract.mjs <url> <folder>` saves screenshots, logo files, fonts, colours and copy. If the site shows a "verify you are human" page, `--window` opens a visible browser where you can complete the check.
+2. Claude designs and writes `scene.html` from scratch.
+3. `scripts/render.mjs <folder>` steps through the scene, encodes the GIFs, and draws a preview with the Discord card.
 
 Animated profile banners need Discord Nitro. Animated server banners need boost level 3. Only use logos and fonts you have the right to use.
 
 ## Türkçe
 
-Web adresinden hareketli Discord banner'ı üreten bir Claude skill'i. Sitenin logosunu, renklerini, fontunu ve sloganını okur, her siteye kendi temasına göre ayrı bir animasyon tasarlar. Kurulumdan sonra Claude'a şunu yazman yeterli:
+Web adresinden hareketli banner tasarlayan bir Claude skill'i. Claude siteyi inceler, yalnızca o siteye ait bir şey bulur ve animasyonu onun üzerine sıfırdan kurar. Hazır arka plan, geçiş ya da düzen yoktur. Tek sabit şablon, banner'ın Discord profilinin arkasında nasıl duracağını gösteren karttır.
+
+Kurulumdan sonra Claude'a şunu yazman yeterli:
 
 > example.com için discord banner yap
 

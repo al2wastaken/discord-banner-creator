@@ -27,6 +27,10 @@ await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {});
 await page.waitForTimeout(1200);
 await page.screenshot({ path: path.join(out, 'hero.png') });
 
+// What moves on the page by itself, and how the page is cut: corners, borders, shadows, easing.
+const motion = await page.evaluate(() => { const top = o => Object.entries(o).sort((a, b) => b[1] - a[1]).slice(0, 5).map(x => x[0]), o = { radius: {}, shadow: {}, easing: {}, border: {} }, add = (k, v) => { if (v && !/^(none|0px|ease|normal)$/.test(v)) o[k][v] = (o[k][v] || 0) + 1; };
+  for (const e of document.querySelectorAll('body *')) { const c = getComputedStyle(e); add('radius', c.borderTopLeftRadius); add('shadow', c.boxShadow.replace(/rgba\(0, 0, 0, 0\) 0px 0px 0px 0px(, )?/g, '').replace(/, $/, '')); if (c.transitionDuration !== '0s') add('easing', c.transitionTimingFunction.split(/,(?![^(]*\))/)[0]); if (c.borderTopWidth !== '0px') add('border', `${c.borderTopWidth} ${c.borderTopStyle} ${c.borderTopColor}`); }
+  return { running: [...new Set(document.getAnimations().map(a => a.animationName || a.transitionProperty).filter(Boolean))].slice(0, 15), canvases: document.querySelectorAll('canvas').length, videos: document.querySelectorAll('video').length, ...Object.fromEntries(Object.entries(o).map(([k, v]) => [k, top(v)])) }; });
 const info = await page.evaluate(() => {
   const vis = e => { const r = e.getBoundingClientRect(), c = getComputedStyle(e); return r.width > 7 && r.height > 7 && c.visibility !== 'hidden' && c.display !== 'none' && +c.opacity > .05; };
   // Logos: anything in the header, a home link, or something that calls itself a logo or brand.
@@ -58,7 +62,9 @@ const info = await page.evaluate(() => {
       const vb = e.viewBox.baseVal; if (!vb || !vb.width) k.setAttribute('viewBox', `0 0 ${r.width} ${r.height}`);
       k.setAttribute('width', r.width); k.setAttribute('height', r.height); k.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
       c.svg = k.outerHTML;
-    } else c.src = e.currentSrc || e.src;
+    } else { // take the largest file on offer, not the one sized for a small header
+      const set = [...(e.srcset || '').matchAll(/(\S+)\s+([\d.]+)[wx]/g)].sort((a, b) => b[2] - a[2])[0]?.[1], own = new URL(set || e.currentSrc || e.src, location), raw = /\/_next\/image/.test(own.pathname) && own.searchParams.get('url');
+      c.src = raw ? new URL(raw, location).href : own.href; c.alt = e.currentSrc || e.src; }
     const key = c.svg || c.src; if (seen.has(key)) continue; seen.add(key); cands.push(c);
   }
   cands.sort((a, b) => b.score - a.score);
@@ -85,11 +91,15 @@ const ext = (t, u) => /svg/.test(t) ? 'svg' : /webp/.test(t) ? 'webp' : /avif/.t
 
 const logos = [];
 for (const c of info.cands) { const n = `logo-${logos.length + 1}`; try { let file;
-  if (c.svg) file = save(n + '.svg', c.svg); else { const g = await get(c.src); file = save(`${n}.${ext(g.type, c.src)}`, g.body); }
+  if (c.svg) file = save(n + '.svg', c.svg); else { const g = await get(c.src).catch(() => get(c.alt)); file = save(`${n}.${ext(g.type, c.src)}`, g.body); }
   logos.push({ file, shownAt: `${c.w}x${c.h}`, score: c.score }); } catch {} }
 try { const g = await get(info.icon); logos.push({ file: save('icon.' + ext(g.type, info.icon), g.body), note: 'site icon' }); } catch {}
 delete info.cands; delete info.icon;
 if (info.ogImage) try { const g = await get(new URL(info.ogImage, page.url()).href); info.ogImage = save('og.' + ext(g.type, ''), g.body); } catch {}
+
+// The rest of the page: up to four more screens, so the design can draw on more than the hero.
+const total = await page.evaluate(() => document.documentElement.scrollHeight);
+for (let i = 1; i <= 4 && i * 900 < total - 200; i++) { await page.evaluate(y => window.scrollTo({ top: y, behavior: 'instant' }), i * 900); await page.waitForTimeout(700); await page.screenshot({ path: path.join(out, `page-${i}.png`), scale: 'css' }); }
 
 // @font-face files of the heading font.
 for (const s of await page.$$eval('style', a => a.map(x => x.textContent))) css.push([page.url(), s]);
@@ -114,6 +124,6 @@ await sheet.setContent('<style>body{margin:0;font:13px sans-serif}div{display:fl
 await sheet.waitForTimeout(300); await sheet.screenshot({ path: path.join(out, 'logos.png'), fullPage: true });
 await browser.close();
 
-const report = { url: page.url(), status, ...info, logos };
+const report = { url: page.url(), status, ...info, style: motion, logos };
 if (status >= 400 || CHECK.test(info.title)) report.warning = `The site answered with status ${status} or a bot check, so this is probably not its real page. Look at hero.png; if it is a check page, rerun with --window.`;
 save('report.json', JSON.stringify(report, null, 1)); console.log(JSON.stringify(report, null, 1));
