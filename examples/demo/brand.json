@@ -1,0 +1,13 @@
+{
+  "name": "Olivera",
+  "tagline": ["Cold pressed.", "Never rushed."],
+  "logo": { "file": "mark.svg", "text": "Olivera", "entrance": "rise" },
+  "mark": { "file": "mark.svg" },
+  "font": { "weight": 700, "tracking": -0.03 },
+  "scenes": {
+    "a": { "background": "blobs", "overlay": "none", "colors": ["#f4efe4", "#efe3c4", "#e3cf94"], "text": "#1d3b2a" },
+    "b": { "background": "waves", "overlay": "particles", "colors": ["#1d3b2a", "#2f6b48", "#7d9a3c"], "text": "#f4efe4", "accent": "#e8a33d" }
+  },
+  "transition": { "type": "mark", "rimColor": "#e8a33d" },
+  "maxMB": 4
+}

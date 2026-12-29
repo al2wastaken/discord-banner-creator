@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: asks-only-for-address
+expected_outcome: |
+  Asks for the website address and nothing else.

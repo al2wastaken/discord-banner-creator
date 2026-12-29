@@ -1,0 +1,10 @@
+{
+  "name": "discord-banner-creator",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Turns a website address into animated, on-brand Discord banner GIFs.",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "dependencies": { "playwright-core": "^1.50.0" }
+}

@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: banner-from-address
+expected_outcome: |
+  Two looping GIFs in the site's own colours, logo, font and words.
